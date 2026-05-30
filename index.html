@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobPilot — Mohan's Job Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f11;--surface:#16181c;--surface2:#1e2026;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#e8eaf0;--muted:#6b7280;--accent:#6ee7b7;--accent2:#818cf8;--accent3:#fbbf24;--danger:#f87171;--green:#4ade80;--radius:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh}
+h1,h2,h3{font-family:'Syne',sans-serif}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;padding:2rem;overflow-y:auto}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent);margin-bottom:1.5rem}
+.logo span{color:var(--text)}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:1rem 0 6px;padding-left:8px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--muted);transition:all 0.15s;font-size:13px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(110,231,183,0.1);color:var(--accent)}
+.badge-count{margin-left:auto;background:var(--surface2);color:var(--muted);font-size:11px;padding:1px 6px;border-radius:10px}
+.profile-chip{margin-top:auto;background:var(--surface2);border-radius:var(--radius);padding:10px;display:flex;align-items:center;gap:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#fff;flex-shrink:0}
+.page-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:1.5rem}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700;font-family:'DM Mono',monospace}
+.s-total .stat-value{color:var(--text)}.s-saved .stat-value{color:var(--accent2)}.s-applied .stat-value{color:var(--accent)}.s-interview .stat-value{color:var(--accent3)}.s-offer .stat-value{color:var(--green)}
+.search-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem}
+.search-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:500;margin-bottom:12px}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.search-row input,.search-row select{background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 12px;font-size:13px;font-family:'Inter';outline:none}
+.search-row input:focus,.search-row select:focus{border-color:var(--accent)}
+.search-row input{flex:1;min-width:160px}
+.search-row select option{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#0e0f11;border:none;border-radius:7px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Syne';transition:opacity 0.15s;white-space:nowrap}
+.btn-primary:hover{opacity:0.85}
+.btn-ghost{background:none;border:1px solid var(--border2);color:var(--muted);border-radius:7px;padding:8px 14px;font-size:13px;cursor:pointer;transition:all 0.15s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.source-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.source-link{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;color:var(--text);text-decoration:none;font-size:12px;transition:all 0.15s}
+.source-link:hover{border-color:var(--accent);color:var(--accent)}
+.source-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.step-num{background:rgba(110,231,183,0.15);color:var(--accent);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;transition:all 0.15s}
+.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(110,231,183,0.08)}
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:var(--surface);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.8px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.col-co{width:17%}.col-role{width:14%}.col-loc{width:9%}.col-fit{width:8%}.col-status{width:12%}.col-skills{width:24%}.col-date{width:9%}.col-act{width:7%}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-saved{background:rgba(129,140,248,0.15);color:var(--accent2)}.b-applied{background:rgba(110,231,183,0.12);color:var(--accent)}.b-interview{background:rgba(251,191,36,0.12);color:var(--accent3)}.b-offer{background:rgba(74,222,128,0.12);color:var(--green)}.b-rejected{background:rgba(248,113,113,0.1);color:var(--danger)}
+.b-blr{background:rgba(129,140,248,0.1);color:var(--accent2);font-size:10px}.b-pune{background:rgba(110,231,183,0.1);color:var(--accent);font-size:10px}.b-remote{background:rgba(251,191,36,0.1);color:var(--accent3);font-size:10px}
+.fit-score{font-family:'DM Mono';font-size:13px;font-weight:500}
+.fit-high{color:var(--green)}.fit-mid{color:var(--accent3)}.fit-low{color:var(--danger)}
+.skill-chips{display:flex;flex-wrap:wrap;gap:3px}
+.skill-chip{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.skill-chip.match{background:rgba(110,231,183,0.08);color:var(--accent);border-color:rgba(110,231,183,0.2)}
+.status-sel{background:none;border:none;font-size:12px;cursor:pointer;font-family:'Inter';padding:0;color:var(--muted)}
+.status-sel option{background:var(--surface2);color:var(--text)}
+.act-btn{background:none;border:none;cursor:pointer;color:var(--muted);padding:3px 4px;border-radius:4px;font-size:14px;transition:all 0.15s}
+.act-btn:hover{color:var(--text);background:var(--surface2)}
+.apply-btn{background:rgba(110,231,183,0.1);border:1px solid rgba(110,231,183,0.2);color:var(--accent);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:500;text-decoration:none;display:inline-block;transition:all 0.15s;white-space:nowrap}
+.apply-btn:hover{background:rgba(110,231,183,0.2)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:1.5rem}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.modal-title{font-family:'Syne';font-size:16px;font-weight:600}
+.close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
+.close-btn:hover{color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-full{grid-column:1/-1}
+.form-row label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 10px;font-size:13px;font-family:'Inter';outline:none}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
+.form-row select option{background:var(--surface2)}
+.form-row textarea{min-height:80px;resize:vertical}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1rem}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 16px;font-size:13px;color:var(--text);z-index:200;transform:translateY(60px);opacity:0;transition:all 0.25s;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--accent)}.toast.error{border-color:var(--danger);color:var(--danger)}
+.view{display:none}.view.active{display:block}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.analytics-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.analytics-card h3{font-family:'Syne';font-size:12px;color:var(--muted);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.8px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:12px;color:var(--muted);width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.5s}
+.bar-fill.purple{background:var(--accent2)}.bar-fill.gold{background:var(--accent3)}
+.bar-num{font-family:'DM Mono';font-size:12px;color:var(--muted);width:24px;text-align:right}
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:10px;transition:border-color 0.15s}
+.job-card:hover{border-color:var(--border2)}
+.jd-box{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px;margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="logo">JOBPILOT</div>
+  <div class="nav-section">Search</div>
+  <button class="nav-item active" onclick="showView('search',this)">Find Jobs</button>
+  <div class="nav-section">Tracker</div>
+  <button class="nav-item" onclick="showView('tracker',this)">All Jobs <span class="badge-count" id="nav-total">0</span></button>
+  <button class="nav-item" onclick="showView('tracker',this);filterStatus('Applied')">Applied <span class="badge-count" id="nav-applied">0</span></button>
+  <button class="nav-item" onclick="showView('tracker',this);filterStatus('Interview')">Interviews <span class="badge-count" id="nav-interview">0</span></button>
+  <button class="nav-item" onclick="showView('tracker',this);filterStatus('Offer')">Offers <span class="badge-count" id="nav-offer">0</span></button>
+  <div class="nav-section">Insights</div>
+  <button class="nav-item" onclick="showView('analytics',this)">Analytics</button>
+  <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+    <button class="btn-ghost" style="width:100%;font-size:12px" onclick="loadDefaults()">Load 10 starter jobs</button>
+    <button class="btn-ghost" style="width:100%;font-size:12px" onclick="exportCSV()">Export CSV</button>
+  </div>
+  <div class="profile-chip" style="margin-top:auto">
+    <div class="avatar">MW</div>
+    <div><div style="font-weight:500;color:var(--text);font-size:12px">Mohan W.</div><div style="color:var(--muted);font-size:11px">Data Analyst / Engineer</div></div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- SEARCH VIEW -->
+<div id="view-search" class="view active">
+  <div class="page-title">Job Search</div>
+  <div class="page-sub">Build search query, open portals, track applications</div>
+  <div class="stats-row">
+    <div class="stat-card s-total"><div class="stat-label">Total</div><div class="stat-value" id="s-total">0</div></div>
+    <div class="stat-card s-saved"><div class="stat-label">Saved</div><div class="stat-value" id="s-saved">0</div></div>
+    <div class="stat-card s-applied"><div class="stat-label">Applied</div><div class="stat-value" id="s-applied">0</div></div>
+    <div class="stat-card s-interview"><div class="stat-label">Interview</div><div class="stat-value" id="s-interview">0</div></div>
+    <div class="stat-card s-offer"><div class="stat-label">Offers</div><div class="stat-value" id="s-offer">0</div></div>
+  </div>
+
+  <div class="search-box">
+    <div class="search-title">Build your search</div>
+    <div class="search-row">
+      <input type="text" id="q-role" placeholder="Role" value="Data Analyst">
+      <select id="q-loc"><option>Bangalore</option><option>Pune</option><option>Remote</option></select>
+      <select id="q-exp"><option value="0-3">0-3 yrs</option><option value="2-5">2-5 yrs</option><option value="1-4">1-4 yrs</option></select>
+      <select id="q-domain"><option value="">Any domain</option><option value="logistics">Logistics</option><option value="fintech">Fintech</option><option value="ecommerce">E-commerce</option><option value="startup">Startup</option></select>
+      <button class="btn-primary" onclick="openAllPortals()">Open all portals</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Click to open pre-filtered search:</div>
+    <div class="source-links" id="source-links"></div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;font-size:13px;line-height:1.8;color:var(--muted)">
+    <div style="font-family:'Syne';font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px">How it works</div>
+    <div class="step"><div class="step-num">1</div><div>Click a portal above — LinkedIn, Naukri, Wellfound open with your role pre-filled</div></div>
+    <div class="step"><div class="step-num">2</div><div>Find a job, copy the URL and paste into Add Job below</div></div>
+    <div class="step"><div class="step-num">3</div><div>Paste the JD and skills — fit score is auto-calculated from your resume</div></div>
+    <div class="step"><div class="step-num">4</div><div>Click Apply on any row, then update status to Applied</div></div>
+    <div class="step"><div class="step-num">5</div><div>Track: Applied → Interview → Offer</div></div>
+  </div>
+
+  <div style="font-family:'Syne';font-size:14px;font-weight:500;margin-bottom:10px">Your top target companies</div>
+  <div id="company-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px"></div>
+</div>
+
+<!-- TRACKER VIEW -->
+<div id="view-tracker" class="view">
+  <div class="page-title">Job Tracker</div>
+  <div class="page-sub">Every application with JD, skills, fit score and status</div>
+  <div class="table-header">
+    <div class="filter-row" id="filter-row">
+      <button class="filter-btn active" onclick="filterStatus('',this)">All</button>
+      <button class="filter-btn" onclick="filterStatus('Saved',this)">Saved</button>
+      <button class="filter-btn" onclick="filterStatus('Applied',this)">Applied</button>
+      <button class="filter-btn" onclick="filterStatus('Interview',this)">Interview</button>
+      <button class="filter-btn" onclick="filterStatus('Offer',this)">Offer</button>
+      <button class="filter-btn" onclick="filterStatus('Rejected',this)">Rejected</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="search-filter" placeholder="Search..." oninput="renderTracker()" style="background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:6px 10px;font-size:13px;outline:none;width:150px">
+      <button class="btn-primary" onclick="openAdd()" style="font-size:12px;padding:7px 14px">+ Add job</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th class="col-co">Company</th><th class="col-role">Role</th><th class="col-loc">City</th>
+        <th class="col-fit">Fit</th><th class="col-status">Status</th>
+        <th class="col-skills">Skills required</th><th class="col-date">Date</th><th class="col-act">Act</th>
+      </tr></thead>
+      <tbody id="tracker-body"></tbody>
+    </table>
+    <div class="empty-state" id="tracker-empty" style="display:none">
+      <div style="font-size:32px;margin-bottom:8px">No jobs yet</div>
+      <div>Click "Load 10 starter jobs" in the sidebar or add manually</div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS VIEW -->
+<div id="view-analytics" class="view">
+  <div class="page-title">Analytics</div>
+  <div class="page-sub">Your job search pipeline</div>
+  <div class="analytics-grid" id="analytics-content"></div>
+</div>
+
+</main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="overlay" id="jobModal">
+<div class="modal">
+  <div class="modal-head">
+    <div class="modal-title" id="modal-title">Add job</div>
+    <button class="close-btn" onclick="closeModal()">x</button>
+  </div>
+  <div class="form-grid">
+    <div class="form-row"><label>Company *</label><input id="f-co" type="text" placeholder="e.g. Swiggy"></div>
+    <div class="form-row"><label>Role</label>
+      <select id="f-role"><option>Data Analyst</option><option>Data Engineer</option><option>Analytics Engineer</option><option>Business Analyst</option><option>Other</option></select>
+    </div>
+    <div class="form-row"><label>Location</label>
+      <select id="f-loc"><option>Bangalore</option><option>Pune</option><option>Remote</option></select>
+    </div>
+    <div class="form-row"><label>Status</label>
+      <select id="f-status"><option>Saved</option><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select>
+    </div>
+    <div class="form-row form-full"><label>Job URL</label><input id="f-url" type="text" placeholder="https://linkedin.com/jobs/view/..."></div>
+    <div class="form-row form-full"><label>Required skills (comma separated)</label><input id="f-skills" type="text" placeholder="Python, SQL, Power BI, ETL, Pandas"></div>
+    <div class="form-row form-full"><label>Job description / notes</label><textarea id="f-jd" placeholder="Paste JD here or add notes..."></textarea></div>
+    <div class="form-row"><label>Salary range</label><input id="f-salary" type="text" placeholder="8-12 LPA"></div>
+    <div class="form-row"><label>Fit score (leave blank = auto)</label><input id="f-fit" type="number" min="0" max="100" placeholder="Auto-calculated"></div>
+  </div>
+  <div style="margin-top:10px;background:var(--surface2);border-radius:7px;padding:10px;font-size:12px;color:var(--muted)">
+    Fit score is auto-calculated from skills vs your resume. You can override it manually.
+  </div>
+  <div class="modal-footer">
+    <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveJob()">Save job</button>
+  </div>
+</div>
+</div>
+
+<!-- JD Detail Modal -->
+<div class="overlay" id="jdModal">
+<div class="modal" style="max-width:600px">
+  <div class="modal-head">
+    <div class="modal-title" id="jd-title">Job details</div>
+    <button class="close-btn" onclick="closeJD()">x</button>
+  </div>
+  <div id="jd-content"></div>
+  <div class="modal-footer">
+    <button class="btn-ghost" onclick="closeJD()">Close</button>
+    <a id="jd-apply" href="#" target="_blank" class="btn-primary" style="text-decoration:none">Apply now</a>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var MY_SKILLS=['Python','SQL','ETL','Power BI','Pandas','NumPy','scikit-learn','Machine Learning','FastAPI','PostgreSQL','Supabase','MySQL','Tableau','Excel','Random Forest','XGBoost','Time-series','Regression','A/B Testing','Anomaly Detection','WhatsApp API','Google Sheets API','Node.js','Webhooks','Supply chain','Inventory','Logistics','Vendor risk','Data pipelines','Automation'];
+
+var TOP_COMPANIES=[
+  {name:'Locus',loc:'Bangalore',domain:'logistics',why:'Your ML route optimizer = direct match',url:'https://in.linkedin.com/company/locus-sh'},
+  {name:'Shadowfax',loc:'Bangalore',domain:'logistics',why:'Last-mile delivery analytics role',url:'https://in.linkedin.com/company/shadowfax-technologies'},
+  {name:'Porter',loc:'Bangalore',domain:'logistics',why:'B2B logistics, ETL + Python fit',url:'https://in.linkedin.com/company/porter-app'},
+  {name:'Xpressbees',loc:'Pune',domain:'logistics',why:'Pune logistics unicorn, supply chain',url:'https://www.xpressbees.com/careers'},
+  {name:'ElasticRun',loc:'Pune',domain:'logistics',why:'Rural supply chain, ETL & inventory',url:'https://www.elasticrun.in/careers'},
+  {name:'Razorpay',loc:'Bangalore',domain:'fintech',why:'SQL KPI + A/B testing from Meesho fits',url:'https://razorpay.com/jobs'},
+  {name:'PhonePe',loc:'Bangalore',domain:'fintech',why:'Transaction analytics, fraud detection',url:'https://phonepe.com/en/careers.html'},
+  {name:'Meesho',loc:'Bangalore',domain:'ecommerce',why:'Already worked here, domain credibility',url:'https://meesho.io/careers'},
+  {name:'Swiggy',loc:'Bangalore',domain:'logistics',why:'Delivery analytics + supply chain ops',url:'https://careers.swiggy.com'},
+  {name:'Ninjacart',loc:'Bangalore',domain:'logistics',why:'Fresh produce supply chain data',url:'https://ninjacart.com/careers'},
+  {name:'Navi Technologies',loc:'Bangalore',domain:'fintech',why:'Vendor risk + SQL from Meesho relevant',url:'https://navi.com/careers'},
+  {name:'Zetwerk',loc:'Bangalore',domain:'logistics',why:'B2B manufacturing supply chain platform',url:'https://zetwerk.com/careers'},
+];
+
+var PORTALS=[
+  {name:'LinkedIn',color:'#0077b5',build:function(r,l,e){return 'https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(r)+'&location='+encodeURIComponent(l+', India')+'&sortBy=DD';}},
+  {name:'Naukri',color:'#4a90d9',build:function(r,l,e){return 'https://www.naukri.com/'+r.toLowerCase().replace(/ /g,'-')+'-jobs-in-'+l.toLowerCase()+'?experience='+e;}},
+  {name:'Wellfound',color:'#6ee7b7',build:function(r,l,e){return 'https://wellfound.com/role/l/'+r.toLowerCase().replace(/ /g,'-')+'/'+l.toLowerCase();}},
+  {name:'Internshala',color:'#f87171',build:function(r,l,e){return 'https://internshala.com/jobs/'+r.toLowerCase().replace(/ /g,'-')+'-jobs-in-'+l.toLowerCase();}},
+  {name:'Cutshort',color:'#818cf8',build:function(r,l,e){return 'https://cutshort.io/jobs?q='+encodeURIComponent(r)+'&location='+encodeURIComponent(l);}},
+  {name:'SimplyHired',color:'#fbbf24',build:function(r,l,e){return 'https://www.simplyhired.co.in/search?q='+encodeURIComponent(r)+'&l='+encodeURIComponent(l);}},
+];
+
+var jobs=JSON.parse(localStorage.getItem('jobpilot_v2')||'[]');
+var editId=null;
+var activeFilter='';
+
+function save(){localStorage.setItem('jobpilot_v2',JSON.stringify(jobs));updateStats();updateNavBadges();}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function today(){return new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});}
+function statusClass(s){return {Saved:'b-saved',Applied:'b-applied',Interview:'b-interview',Offer:'b-offer',Rejected:'b-rejected'}[s]||'b-saved';}
+function locClass(l){return l==='Bangalore'?'b-blr':l==='Pune'?'b-pune':'b-remote';}
+function fitClass(n){n=parseInt(n)||0;return n>=75?'fit-high':n>=50?'fit-mid':'fit-low';}
+
+function calcFit(skillsStr){
+  if(!skillsStr)return 0;
+  var required=skillsStr.split(',').map(function(s){return s.trim().toLowerCase();}).filter(Boolean);
+  if(!required.length)return 0;
+  var myLow=MY_SKILLS.map(function(s){return s.toLowerCase();});
+  var matches=required.filter(function(s){return myLow.some(function(m){return m.includes(s)||s.includes(m);});});
+  return Math.round((matches.length/required.length)*100);
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=jobs.length;
+  document.getElementById('s-saved').textContent=jobs.filter(function(j){return j.status==='Saved';}).length;
+  document.getElementById('s-applied').textContent=jobs.filter(function(j){return j.status==='Applied';}).length;
+  document.getElementById('s-interview').textContent=jobs.filter(function(j){return j.status==='Interview';}).length;
+  document.getElementById('s-offer').textContent=jobs.filter(function(j){return j.status==='Offer';}).length;
+}
+function updateNavBadges(){
+  document.getElementById('nav-total').textContent=jobs.length;
+  document.getElementById('nav-applied').textContent=jobs.filter(function(j){return j.status==='Applied';}).length;
+  document.getElementById('nav-interview').textContent=jobs.filter(function(j){return j.status==='Interview';}).length;
+  document.getElementById('nav-offer').textContent=jobs.filter(function(j){return j.status==='Offer';}).length;
+}
+
+function buildPortalLinks(){
+  var role=document.getElementById('q-role').value||'Data Analyst';
+  var loc=document.getElementById('q-loc').value||'Bangalore';
+  var exp=document.getElementById('q-exp').value||'0-3';
+  var el=document.getElementById('source-links');
+  el.innerHTML=PORTALS.map(function(p){return '<a href="'+p.build(role,loc,exp)+'" target="_blank" class="source-link"><span class="source-dot" style="background:'+p.color+'"></span>'+p.name+' &#8599;</a>';}).join('');
+}
+
+function openAllPortals(){
+  var role=document.getElementById('q-role').value||'Data Analyst';
+  var loc=document.getElementById('q-loc').value||'Bangalore';
+  var exp=document.getElementById('q-exp').value||'0-3';
+  PORTALS.forEach(function(p,i){setTimeout(function(){window.open(p.build(role,loc,exp),'_blank');},i*400);});
+  toast('Opened all job portals','success');
+}
+
+function buildCompanyCards(){
+  var el=document.getElementById('company-cards');
+  var role=document.getElementById('q-role').value||'Data Analyst';
+  var loc=document.getElementById('q-loc').value;
+  var domain=document.getElementById('q-domain').value;
+  var filtered=TOP_COMPANIES.filter(function(c){return (!loc||c.loc===loc)&&(!domain||c.domain===domain);});
+  if(!filtered.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;padding:1rem">No companies match this filter.</div>';return;}
+  el.innerHTML=filtered.map(function(c){
+    var alreadySaved=jobs.find(function(j){return j.co===c.name;});
+    var liUrl='https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(role+' '+c.name)+'&location='+encodeURIComponent(c.loc+', India');
+    return '<div class="job-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-family:Syne,sans-serif;font-size:14px;font-weight:600">'+c.name+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+c.loc+' &bull; '+c.domain+'</div></div><span class="badge '+locClass(c.loc)+'">'+(c.loc==='Bangalore'?'BLR':'PNE')+'</span></div><div style="font-size:12px;color:var(--accent);margin:6px 0;background:rgba(110,231,183,0.06);padding:5px 8px;border-radius:6px">'+c.why+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="'+liUrl+'" target="_blank" class="apply-btn">Search on LinkedIn</a><a href="'+c.url+'" target="_blank" class="apply-btn" style="background:rgba(129,140,248,0.1);border-color:rgba(129,140,248,0.2);color:var(--accent2)">Careers page</a>'+(alreadySaved?'<span style="font-size:11px;color:var(--muted);padding:3px 6px">Saved</span>':'<button class="btn-ghost" style="font-size:11px;padding:3px 10px" onclick="quickSave(\''+c.name+'\',\''+c.loc+'\',\''+c.domain+'\',\''+c.url+'\')">+ Track</button>')+'</div></div>';
+  }).join('');
+}
+
+function quickSave(co,loc,domain,url){
+  jobs.unshift({id:genId(),co:co,role:'Data Analyst',loc:loc,status:'Saved',url:url,skills:'',jd:'',fit:0,salary:'',domain:domain,date:today()});
+  save();buildCompanyCards();toast(co+' saved to tracker','success');
+}
+
+['q-role','q-loc','q-exp','q-domain'].forEach(function(id){
+  document.getElementById(id).addEventListener('change',function(){buildPortalLinks();buildCompanyCards();});
+});
+
+function showView(name,btn){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  if(name==='tracker')renderTracker();
+  if(name==='analytics')renderAnalytics();
+}
+
+function filterStatus(s,btn){
+  activeFilter=s;
+  if(btn){document.querySelectorAll('#filter-row .filter-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');}
+  renderTracker();
+}
+
+function renderTracker(){
+  var q=(document.getElementById('search-filter').value||'').toLowerCase();
+  var filtered=jobs.filter(function(j){return(!activeFilter||j.status===activeFilter)&&(!q||j.co.toLowerCase().includes(q)||j.role.toLowerCase().includes(q));});
+  var tbody=document.getElementById('tracker-body');
+  var empty=document.getElementById('tracker-empty');
+  tbody.innerHTML='';
+  empty.style.display=filtered.length===0?'block':'none';
+  filtered.forEach(function(j){
+    var skills=(j.skills||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+    var myLow=MY_SKILLS.map(function(s){return s.toLowerCase();});
+    var chips=skills.map(function(s){var match=myLow.some(function(m){return m.includes(s.toLowerCase())||s.toLowerCase().includes(m);});return '<span class="skill-chip'+(match?' match':'')+'">'+s+'</span>';}).join('');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="font-weight:500;cursor:pointer" onclick="showJD(\''+j.id+'\')">'+j.co+'</td>'
+      +'<td style="color:var(--muted);font-size:12px">'+j.role+'</td>'
+      +'<td><span class="badge '+locClass(j.loc)+'">'+(j.loc==='Bangalore'?'BLR':j.loc==='Pune'?'PNE':'RMT')+'</span></td>'
+      +'<td><span class="fit-score '+fitClass(j.fit)+'">'+(j.fit||'-')+(j.fit?'%':'')+'</span></td>'
+      +'<td><select class="status-sel" onchange="changeStatus(\''+j.id+'\',this.value)">'+['Saved','Applied','Interview','Offer','Rejected'].map(function(s){return '<option'+(s===j.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select></td>'
+      +'<td><div class="skill-chips">'+(chips||'<span style="color:var(--muted);font-size:11px">-</span>')+'</div></td>'
+      +'<td style="color:var(--muted);font-size:11px;font-family:DM Mono,monospace">'+j.date+'</td>'
+      +'<td style="display:flex;gap:3px;align-items:center">'+(j.url?'<a href="'+j.url+'" target="_blank" class="apply-btn">Apply</a>':'')
+      +'<button class="act-btn" onclick="openEdit(\''+j.id+'\')" title="Edit">Edit</button>'
+      +'<button class="act-btn" onclick="del(\''+j.id+'\')" title="Delete">Del</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function renderAnalytics(){
+  var el=document.getElementById('analytics-content');
+  var statuses=['Saved','Applied','Interview','Offer','Rejected'];
+  var maxS=Math.max.apply(null,statuses.map(function(s){return jobs.filter(function(j){return j.status===s;}).length;}).concat([1]));
+  var domains={};jobs.forEach(function(j){var d=j.domain||'Other';domains[d]=(domains[d]||0)+1;});
+  var maxD=Math.max.apply(null,Object.values(domains).concat([1]));
+  var locs={Bangalore:0,Pune:0,Remote:0};jobs.forEach(function(j){if(locs[j.loc]!==undefined)locs[j.loc]++;});
+  var maxL=Math.max.apply(null,Object.values(locs).concat([1]));
+  var clrs=['','purple','gold','',''];
+  el.innerHTML='<div class="analytics-card" style="grid-column:1/-1"><h3>Pipeline funnel</h3>'
+    +statuses.map(function(s,i){var n=jobs.filter(function(j){return j.status===s;}).length;return '<div class="bar-row"><span class="bar-label">'+s+'</span><div class="bar-track"><div class="bar-fill '+(clrs[i]||'')+'" style="width:'+Math.round(n/maxS*100)+'%"></div></div><span class="bar-num">'+n+'</span></div>';}).join('')+'</div>'
+    +'<div class="analytics-card"><h3>By location</h3>'+Object.entries(locs).map(function(e){return '<div class="bar-row"><span class="bar-label">'+e[0]+'</span><div class="bar-track"><div class="bar-fill purple" style="width:'+Math.round(e[1]/maxL*100)+'%"></div></div><span class="bar-num">'+e[1]+'</span></div>';}).join('')+'</div>'
+    +'<div class="analytics-card"><h3>By domain</h3>'+(Object.keys(domains).length?Object.entries(domains).map(function(e){return '<div class="bar-row"><span class="bar-label">'+e[0]+'</span><div class="bar-track"><div class="bar-fill gold" style="width:'+Math.round(e[1]/maxD*100)+'%"></div></div><span class="bar-num">'+e[1]+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:12px">No data yet</div>')+'</div>';
+}
+
+function showJD(id){
+  var j=jobs.find(function(x){return x.id===id;});if(!j)return;
+  var skills=(j.skills||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var myLow=MY_SKILLS.map(function(s){return s.toLowerCase();});
+  var chips=skills.map(function(s){var match=myLow.some(function(m){return m.includes(s.toLowerCase())||s.toLowerCase().includes(m);});return '<span class="skill-chip'+(match?' match':'')+'" style="font-size:12px;padding:3px 8px">'+s+'</span>';}).join('');
+  document.getElementById('jd-title').textContent=j.co+' - '+j.role;
+  document.getElementById('jd-apply').href=j.url||'#';
+  document.getElementById('jd-content').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem"><div><div style="font-size:11px;color:var(--muted)">Location</div><div>'+j.loc+'</div></div><div><div style="font-size:11px;color:var(--muted)">Status</div><span class="badge '+statusClass(j.status)+'">'+j.status+'</span></div><div><div style="font-size:11px;color:var(--muted)">Fit score</div><span class="fit-score '+fitClass(j.fit)+'" style="font-size:18px">'+(j.fit||'-')+(j.fit?'%':'')+'</span></div><div><div style="font-size:11px;color:var(--muted)">Salary</div><span style="color:var(--accent3)">'+(j.salary||'-')+'</span></div></div>'
+    +'<div style="margin-bottom:10px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">Required skills - green = you have it</div><div class="skill-chips">'+(chips||'<span style="color:var(--muted);font-size:12px">None listed</span>')+'</div></div>'
+    +(j.jd?'<div class="jd-box">'+j.jd+'</div>':'');
+  document.getElementById('jdModal').classList.add('open');
+}
+function closeJD(){document.getElementById('jdModal').classList.remove('open');}
+
+function openAdd(){editId=null;document.getElementById('modal-title').textContent='Add job';['co','url','skills','jd','salary'].forEach(function(f){document.getElementById('f-'+f).value='';});document.getElementById('f-fit').value='';document.getElementById('f-role').value='Data Analyst';document.getElementById('f-loc').value='Bangalore';document.getElementById('f-status').value='Saved';document.getElementById('jobModal').classList.add('open');}
+function openEdit(id){editId=id;var j=jobs.find(function(x){return x.id===id;});document.getElementById('modal-title').textContent='Edit';document.getElementById('f-co').value=j.co;document.getElementById('f-role').value=j.role;document.getElementById('f-loc').value=j.loc;document.getElementById('f-status').value=j.status;document.getElementById('f-url').value=j.url||'';document.getElementById('f-skills').value=j.skills||'';document.getElementById('f-jd').value=j.jd||'';document.getElementById('f-salary').value=j.salary||'';document.getElementById('f-fit').value=j.fit||'';document.getElementById('jobModal').classList.add('open');}
+function closeModal(){document.getElementById('jobModal').classList.remove('open');}
+
+function saveJob(){
+  var co=document.getElementById('f-co').value.trim();if(!co){alert('Company required');return;}
+  var skills=document.getElementById('f-skills').value.trim();
+  var manualFit=parseInt(document.getElementById('f-fit').value);
+  var fit=manualFit||calcFit(skills);
+  var obj={co:co,role:document.getElementById('f-role').value,loc:document.getElementById('f-loc').value,status:document.getElementById('f-status').value,url:document.getElementById('f-url').value.trim(),skills:skills,jd:document.getElementById('f-jd').value.trim(),salary:document.getElementById('f-salary').value.trim(),fit:fit,date:today()};
+  if(editId){var i=jobs.findIndex(function(x){return x.id===editId;});jobs[i]=Object.assign({},jobs[i],obj);}else{jobs.unshift(Object.assign({id:genId()},obj));}
+  save();closeModal();renderTracker();toast(editId?'Updated':'Job added','success');
+}
+
+function changeStatus(id,val){var j=jobs.find(function(x){return x.id===id;});if(j){j.status=val;save();}}
+function del(id){if(confirm('Remove?')){jobs=jobs.filter(function(j){return j.id!==id;});save();renderTracker();}}
+
+function loadDefaults(){
+  var defaults=[
+    {co:'Locus',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://in.linkedin.com/company/locus-sh',skills:'Python,SQL,Logistics,Data pipelines,ETL',jd:'AI-driven logistics optimization. Analyze delivery routes, build ETL pipelines, create dashboards for ops teams.',salary:'10-16 LPA',domain:'logistics'},
+    {co:'Shadowfax',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://in.linkedin.com/company/shadowfax-technologies',skills:'Python,SQL,Power BI,Supply chain,A/B Testing',jd:'Crowdsourced delivery network analytics. Build KPI dashboards, run A/B tests on fulfillment operations.',salary:'8-14 LPA',domain:'logistics'},
+    {co:'Razorpay',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://razorpay.com/jobs',skills:'SQL,Python,A/B Testing,Pandas,Tableau',jd:'Product analytics for payment flows. Build KPI trackers, run experimentation, analyze merchant behavior.',salary:'12-20 LPA',domain:'fintech'},
+    {co:'Xpressbees',role:'Data Engineer',loc:'Pune',status:'Saved',url:'https://www.xpressbees.com/careers',skills:'Python,SQL,ETL,PostgreSQL,Data pipelines',jd:'Build and maintain data pipelines for 3M+ daily shipments. Supply chain analytics and SLA monitoring.',salary:'9-15 LPA',domain:'logistics'},
+    {co:'ElasticRun',role:'Data Analyst',loc:'Pune',status:'Saved',url:'https://www.elasticrun.in/careers',skills:'SQL,Python,Inventory,Supply chain,Excel',jd:'Analyze rural distribution data. Build inventory tracking dashboards and demand forecasting models.',salary:'8-13 LPA',domain:'logistics'},
+    {co:'PhonePe',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://phonepe.com/en/careers.html',skills:'SQL,Python,Anomaly Detection,A/B Testing,Power BI',jd:'Transaction analytics and fraud detection. Build dashboards and monitor payment KPIs.',salary:'12-22 LPA',domain:'fintech'},
+    {co:'Porter',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://in.linkedin.com/company/porter-app',skills:'Python,SQL,ETL,Logistics,Pandas',jd:'Intra-city logistics platform. Analyze driver and order data, build automated ETL pipelines.',salary:'8-14 LPA',domain:'logistics'},
+    {co:'Meesho',role:'Data Engineer',loc:'Bangalore',status:'Saved',url:'https://meesho.io/careers',skills:'SQL,Python,Power BI,ETL,Vendor risk',jd:'Build data pipelines for seller analytics and fulfillment. Large-scale order lifecycle datasets.',salary:'12-20 LPA',domain:'ecommerce'},
+    {co:'Ninjacart',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://ninjacart.com/careers',skills:'Python,SQL,Supply chain,Machine Learning,Excel',jd:'Fresh produce supply chain analytics. Demand forecasting and inventory optimization.',salary:'9-15 LPA',domain:'logistics'},
+    {co:'Navi Technologies',role:'Data Analyst',loc:'Bangalore',status:'Saved',url:'https://navi.com/careers',skills:'SQL,Python,Regression,Vendor risk,Power BI',jd:'Lending analytics and credit risk. Build risk trackers, run statistical models on loan portfolio.',salary:'10-16 LPA',domain:'fintech'},
+  ];
+  defaults.forEach(function(d){
+    if(!jobs.find(function(j){return j.co===d.co;})){
+      jobs.unshift(Object.assign({id:genId(),fit:calcFit(d.skills),date:today()},d));
+    }
+  });
+  save();renderTracker();toast('10 starter jobs loaded','success');
+}
+
+function exportCSV(){
+  var h='Company,Role,Location,Status,Fit%,Skills,Salary,URL,Date\n';
+  var r=jobs.map(function(j){return [j.co,j.role,j.loc,j.status,j.fit||'','"'+(j.skills||'').replace(/"/g,"'")+'"',j.salary||'',j.url||'',j.date].join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h+r],{type:'text/csv'}));a.download='mohan_jobs.csv';a.click();
+}
+
+function toast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'success');setTimeout(function(){t.className='toast';},2500);}
+
+buildPortalLinks();
+buildCompanyCards();
+updateStats();
+updateNavBadges();
+</script>
+</body>
+</html>
